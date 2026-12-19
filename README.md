@@ -12,11 +12,11 @@ The library runs on JDK 17 or newer.
 
 ```kotlin
 repositories {
-    maven("https://slmpc.github.io/maven-repository/")
+    maven("https://jitpack.io")
 }
 
 dependencies {
-    implementation("io.github.slmpc:msdfgen-java:0.1.1")
+    implementation("com.github.slmpc:msdfgen-java:0.1.1")
 }
 ```
 
