@@ -39,6 +39,43 @@ public class MsdfTest {
     }
 
     @Test
+    public void treatsQuadraticWithCoincidentEndpointControlAsLine() {
+        Vec2 start = new Vec2(10, 10);
+        Vec2 end = new Vec2(9, 0);
+        Edge startControl = new Edge(Edge.WHITE, start, start, end);
+        Edge endControl = new Edge(Edge.WHITE, start, end, end);
+        assertEquals(1, startControl.degree);
+        assertEquals(1, endControl.degree);
+
+        Shape shape = new Shape();
+        Shape.Contour contour = shape.addContour();
+        contour.quadratic(10, 10, 10, 10, 9, 0);
+        contour.line(9, 0, 0, 0);
+        contour.line(0, 0, 0, 10);
+        contour.line(0, 10, 10, 10);
+
+        float[] pixels = Msdf.generate(shape, 30, 30, TRANSFORM);
+
+        assertTrue(medianAt(pixels, 30, 10, 10) > .5f);
+        // This point lies above the contour, on the interior half-plane of the extended edge.
+        assertTrue(medianAt(pixels, 30, 14, 15) < .5f);
+    }
+
+    @Test
+    public void generatesOverlappingSameDirectionContoursAsUnion() {
+        Shape shape = new Shape();
+        positiveRectangle(shape, 0, 0, 16, 14);
+        positiveRectangle(shape, 2, 2, 14, 9);
+
+        float[] standard = Msdf.generate(shape, 24, 22, TRANSFORM);
+        float[] overlapping = Msdf.generateOverlapping(shape, 24, 22, TRANSFORM);
+
+        assertTrue(medianAt(standard, 24, 10, 9) < .5f);
+        assertTrue(medianAt(overlapping, 24, 10, 9) > .5f);
+        assertArrayEquals(overlapping, Msdf.generateOverlapping(shape, 24, 22, TRANSFORM), 0f);
+    }
+
+    @Test
     public void matchesUpstreamForSingleCubicContour() {
         Shape shape = new Shape();
         shape.addContour().cubic(0, 0, 16, 24, 24, -2, 0, 0);
@@ -65,6 +102,14 @@ public class MsdfTest {
         contour.line(right, bottom, right, top);
         contour.line(right, top, left, top);
         contour.line(left, top, left, bottom);
+    }
+
+    private static void positiveRectangle(Shape shape, double left, double bottom, double right, double top) {
+        Shape.Contour contour = shape.addContour();
+        contour.line(left, bottom, left, top);
+        contour.line(left, top, right, top);
+        contour.line(right, top, right, bottom);
+        contour.line(right, bottom, left, bottom);
     }
 
     private static void assertRgb(float[] pixels, int width, int x, int y, float r, float g, float b) {

@@ -46,10 +46,25 @@ public final class Msdf {
      * @throws ArithmeticException if the bitmap size exceeds the array index range
      */
     public static float[] generate(Shape shape, int width, int height, Transform transform) {
+        return generate(shape, width, height, transform, false);
+    }
+
+    /**
+     * Generates an MSDF while preserving the winding direction of every contour supplied by
+     * the caller. Use this for TrueType outlines, where overlapping inner fills have the same
+     * direction as the surrounding contour. The contours are still normalized and colored on
+     * a copy.
+     */
+    public static float[] generateOverlapping(Shape shape, int width, int height, Transform transform) {
+        return generate(shape, width, height, transform, true);
+    }
+
+    private static float[] generate(Shape shape, int width, int height, Transform transform,
+                                    boolean preserveOrientation) {
         Objects.requireNonNull(shape, "shape");
         Objects.requireNonNull(transform, "transform");
         if (width <= 0 || height <= 0) throw new IllegalArgumentException("Bitmap dimensions must be positive");
-        Outline outline = new Outline(shape);
+        Outline outline = new Outline(shape, preserveOrientation);
         float[] pixels = new float[Math.multiplyExact(3, Math.multiplyExact(width, height))];
         if (outline.contours().isEmpty()) return pixels;
 

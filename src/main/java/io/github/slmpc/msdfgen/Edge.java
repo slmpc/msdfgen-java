@@ -23,6 +23,14 @@ final class Edge {
     private final Vec2 as;
 
     Edge(int color, Vec2... points) {
+        if (points.length == 3
+                && (points[1].sameAs(points[0]) || points[1].sameAs(points[2]))) {
+            // A quadratic whose control point coincides with either endpoint traces the same
+            // straight segment with a nonlinear parameter. Keeping it quadratic makes the
+            // cubic closest-point equation contain a zero root and can misclassify points far
+            // beyond an endpoint as being inside the contour.
+            points = new Vec2[]{points[0], points[2]};
+        }
         this.points = points;
         this.degree = points.length - 1;
         this.color = color;

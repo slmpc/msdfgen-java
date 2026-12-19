@@ -15,6 +15,10 @@ final class Outline {
     private int color = 6; // Seed zero starts with cyan and always rotates by one channel.
 
     Outline(Shape shape) {
+        this(shape, false);
+    }
+
+    Outline(Shape shape, boolean preserveOrientation) {
         for (Shape.Contour contour : shape.contours) {
             if (contour.edges.isEmpty()) continue;
             List<Edge> edges = new ArrayList<>(contour.edges);
@@ -29,7 +33,9 @@ final class Outline {
             contours.add(edges);
         }
 
-        orientContours();
+        // TrueType uses nonzero winding for overlapping fills. Forcing nested contours to
+        // alternate would turn an overlapping inner fill into a hole.
+        if (!preserveOrientation) orientContours();
         for (List<Edge> edges : contours) colorEdges(edges);
     }
 
